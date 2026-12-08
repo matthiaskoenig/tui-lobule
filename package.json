@@ -31,6 +31,7 @@
     "typecheck": "tsc --noEmit",
     "assets": "node scripts/assets.mjs",
     "assets:check": "node scripts/assets.mjs check",
+    "assets:released": "node scripts/assets.mjs released",
     "assets:pack": "node scripts/assets.mjs pack",
     "postinstall": "node scripts/assets.mjs --if-missing",
     "docs": "uv run zensical serve",

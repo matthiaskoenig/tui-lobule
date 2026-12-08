@@ -128,7 +128,9 @@ export function parseOptions(argv) {
   const options = {command: "fetch", out: root, ifMissing: false, quiet: false};
   for (let index = 0; index < argv.length; index += 1) {
     const flag = argv[index];
-    if (flag === "pack" || flag === "check" || flag === "fetch") options.command = flag;
+    if (flag === "pack" || flag === "check" || flag === "fetch" || flag === "released") {
+      options.command = flag;
+    }
     else if (flag === "--if-missing") options.ifMissing = true;
     else if (flag === "--quiet") options.quiet = true;
     else if (flag === "--version" || flag === "--out" || flag === "--url") {
@@ -314,6 +316,44 @@ async function check() {
   }
 }
 
+/**
+ * Whether the slidesim release this application is pinned to carries what it needs.
+ *
+ * The resources of this table are not on its own releases: they are built by slidesim and
+ * travel with one of its releases, which the `slidesim` line of `package.json` pins. So a
+ * release of this application can be cut against a bundle which is not there, and nothing
+ * would say so until somebody cloned the tag at a booth: the install falls back to a checkout
+ * and the surface comes up empty.
+ *
+ * The release job asks this first, so that cannot be released.
+ */
+async function released(options) {
+  const release = options.release ?? (await version());
+  let bad = 0;
+  for (const part of PARTS) {
+    const url = `${baseUrl(options, release)}/${archiveName(part.id, release)}`;
+    const answer = await fetch(url, {method: "HEAD", redirect: "follow"});
+    const sum = await published(url);
+    if (!answer.ok || sum === undefined) {
+      bad += 1;
+      process.stderr.write(
+        `\nThe slidesim release ${release} does not carry ${part.what}.\n\n`
+        + `${answer.ok ? "" : `  missing  ${archiveName(part.id, release)}\n`}`
+        + `${sum === undefined ? `  missing  ${archiveName(part.id, release)}.sha256\n` : ""}`
+        + `\n  ${url}\n\n`
+        + "  An install of this application takes that archive and checks it against that sum.\n"
+        + "  Without both, a clone of a release of this table is not a table: it installs, and\n"
+        + "  it shows an empty surface. Release the bundle from slidesim, or pin a release\n"
+        + "  which carries it, see docs/development.md.\n\n");
+    } else {
+      process.stdout.write(`the slidesim release ${release} carries ${part.what}\n`
+        + `  ${archiveName(part.id, release)}\n`
+        + `  ${archiveName(part.id, release)}.sha256  ${sum.slice(0, 12)}\n`);
+    }
+  }
+  return bad === 0 ? 0 : 1;
+}
+
 export async function main(argv = process.argv.slice(2)) {
   const options = parseOptions(argv);
   if (options.help) {
@@ -322,7 +362,9 @@ export async function main(argv = process.argv.slice(2)) {
   }
   if (options.command === "pack") await pack(options);
   else if (options.command === "check") await check();
+  else if (options.command === "released") return released(options);
   else await fetchParts(options);
+  return 0;
 }
 
 /** Whether this is the install of a checkout rather than somebody asking for the resources. */
@@ -340,7 +382,9 @@ if (process.argv[1] !== undefined
     process.stdout.write("tui-lobule: the resources of the release are not taken in CI.\n");
   } else {
     try {
-      await main(argv);
+      // The command says whether it found what it was looking for, and that is the answer the
+      // release job of the workflow reads.
+      process.exitCode = (await main(argv)) ?? 0;
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       process.stderr.write(`assets: ${reason}\n`);

@@ -62,8 +62,11 @@ Not the version of this repository: the two move for their own reasons, and the 
 ```bash
 npm run assets           # take the archive of the pinned release
 npm run assets:check     # say what is there and what is missing
-node scripts/assets.mjs --version 0.3.0   # try another build of slidesim
+npm run assets:released  # whether the pinned slidesim release carries the bundle at all
+node scripts/assets.mjs --version v0.1.0   # try another release of slidesim
 ```
+
+The `release` job runs `npm run assets:released` before it publishes anything, so a release of this application cannot be cut against a bundle which is not there. Without that check nothing would say so: the install of a clone falls back to writing the assets from a checkout, every check passes, and the surface at the booth comes up empty.
 
 `npm install` runs it with `--if-missing`, so a second install costs nothing.
 
