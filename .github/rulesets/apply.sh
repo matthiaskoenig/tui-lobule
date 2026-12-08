@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Apply the repository policies of pkpdsim-tui: the merge settings of the
+# Apply the repository policies of tui-lobule: the merge settings of the
 # repository and the rulesets in this directory. The script is idempotent, i.e.,
 # a ruleset which already exists is updated instead of added a second time, so
 # it can be run again after every change of the json files.
@@ -17,7 +17,7 @@
 #
 set -euo pipefail
 
-REPO="${1:-matthiaskoenig/pkpdsim-tui}"
+REPO="${1:-matthiaskoenig/tui-lobule}"
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 echo "repository settings of ${REPO}"

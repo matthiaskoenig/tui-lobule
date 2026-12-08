@@ -26,7 +26,11 @@ const run = promisify(execFile);
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 /** Where the application looks for them, which is what a release carries. */
-const PUBLIC = join(root, "apps", "table", "public");
+// Where the application serves them from: `apps/table/public/assets/slidesim/...` is
+// `assets/slidesim/...` to the page, which is what `apps/table/src/main.ts` hands the viewer and
+// what `.gitignore` keeps out of the repository. The folder of a part is the folder inside this
+// one, so an archive is unpacked with one `tar -x` and nothing is moved afterwards.
+const PUBLIC = join(root, "apps", "table", "public", "assets");
 
 /**
  * The repository the archive comes from, which is not this one.
@@ -173,9 +177,9 @@ async function pack(options) {
       throw new Error(
         `This checkout cannot pack ${part.what}: ${missing.length} of them are missing, `
         + `starting with ${missing[0]}.\n`
-        + `  An archive of a release carries all of it, so it is packed where everything is `
-        + "there: they are built by slidesim, "
-        + "they are built by slidesim: see docs/development.md.");
+        + "  An archive of a release carries all of it, so it is packed where everything is "
+        + "there: a slidesim checkout which has run its browser build, "
+        + "see docs/development.md.");
     }
     const archive = join(options.out, archiveName(part.id, release));
     // The folders are packed as the application holds them, so unpacking is one `tar -x` into
@@ -235,9 +239,8 @@ async function take(part, options, release, say) {
       if (error?.status === 404) {
         throw new Error(
           `The release of ${release} carries no archive of ${part.what}: ${url} is not there.\n`
-          + `  A checkout which has pkpdsim beside it writes them itself, with "npm run sync", `
-          + "they are built by slidesim, "
-          + `see docs/development.md.`);
+          + "  They are built by slidesim and travel with one of its releases, which is what\n"
+          + `  the "slidesim" line of package.json pins, see docs/development.md.`);
       }
       throw error;
     }
@@ -346,7 +349,7 @@ if (process.argv[1] !== undefined
       if (installing(argv)) {
         process.stderr.write(
           "  The table needs them to start. Run \"npm run assets\" once the machine is on the "
-          + "network,\n  or write them from a pkpdsim checkout with \"npm run sync\".\n");
+          + "network,\n  or build them from a slidesim checkout: see docs/development.md.\n");
       } else {
         process.exitCode = 1;
       }

@@ -1,6 +1,6 @@
 # Languages and the voice
 
-The same table in three languages, English, German and Spanish, and at three levels, for a child, for an adult who knows nothing about the subject, and for somebody who wants the mechanism. What a visitor chooses, and what the level changes, is in [The applications](apps/index.md#the-language-and-the-level); this page is how the words and the clips are made.
+The same table in three languages, English, German and Spanish, and at three levels, for a child, for an adult who knows nothing about the subject, and for somebody who wants the mechanism. What a visitor chooses, and what the level changes, is in [The liver lobule](lobule.md); this page is how the words and the clips are made.
 
 ## Reading it aloud
 

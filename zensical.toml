@@ -14,10 +14,7 @@ extra_css = ["stylesheets/extra.css"]
 
 nav = [
   { "Home" = "index.md" },
-  { "Applications" = [
-    { "The applications" = "apps/index.md" },
-    { "The liver lobule" = "apps/lobule.md" },
-  ] },
+  { "The liver lobule" = "lobule.md" },
   { "Run on a table" = "table.md" },
   { "Run the simulator" = "simulator.md" },
   { "Development" = "development.md" },

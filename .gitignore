@@ -9,17 +9,15 @@ site/
 __pycache__/
 .cache/
 
-# assets synced from a pkpdsim checkout
+# what slidesim builds, taken from one of its releases by scripts/assets.mjs
 apps/*/public/assets/
 
 # the clips the table reads aloud, recorded with scripts/speak.py
 apps/*/public/audio/
 
-# the archives of a release, packed with scripts/assets.mjs
-pkpdsim-tui-*.tar.gz
-tui-lobule-*.tar.gz
-pkpdsim-tui-*.tar.gz.sha256
-tui-lobule-*.tar.gz.sha256
+# the archive of a slidesim release, packed with scripts/assets.mjs
+slidesim-*.tar.gz
+slidesim-*.tar.gz.sha256
 
 # editors
 .idea/

@@ -50,7 +50,7 @@ export const lobuleTable: TableApp = async (host: TableHost): Promise<void> => {
   // at all, and 6 MB of viewer and 30 MB of wasm fetched to say so is 30 MB wasted in front of
   // somebody waiting. An empty canvas is the worst thing a table can show, so it says what is
   // wrong in the words of the visitor and leaves the rest of the furniture standing.
-  if (!hasWebgpu()) {
+  if (!(await hasWebgpu())) {
     showTrouble(host, voice.say(copy.trouble.noWebgpu));
     return;
   }
@@ -75,7 +75,6 @@ export const lobuleTable: TableApp = async (host: TableHost): Promise<void> => {
   const roles = rolesOn(host.markerIds, lobuleRoles(1, voice));
   const root = host.scene;
   const viewport = surfaceViewport();
-  const info = createInfo(surface, () => pointerPoints(snapshot), voice);
   const tokenLayer = createTokenLayer(root);
   const readout = createReadout<LobuleReadout>(root, [
     {
@@ -101,6 +100,11 @@ export const lobuleTable: TableApp = async (host: TableHost): Promise<void> => {
   });
 
   let snapshot: TableSnapshot = input.snapshot;
+  // After the input, and after `snapshot`, because the notes follow the fingers and ask for the
+  // snapshot every frame. Built before either, the callback closes over a `snapshot` which is
+  // not initialised yet, and the first finger on the glass while the input is still opening
+  // throws instead of opening a note. A table does that 88 times a second and shows nothing.
+  const info = createInfo(surface, () => pointerPoints(snapshot), voice);
   const origins = new Map<number, number>();
   let frame = 0;
   let notice = live ? "" : voice.say(copy.trouble.noIsolation);
@@ -239,8 +243,10 @@ function showTrouble(host: TableHost, message: string): void {
     onChoose: (group, option) => host.choose(group, option),
   });
   chrome.update({
+    // The message is the notice and nothing else. Given to `reading` as well it is printed
+    // twice, one under the other, which reads as two different things having gone wrong.
     title: host.title, about: voice.say(copy.about),
-    tries: [], reading: message, back: true,
+    tries: [], reading: "", back: true,
     status: {state: "idle", source: "", detail: ""}, roles: [], notice: message,
     value: () => "", live: new Set(), unassigned: [], hint: "", credit: "",
   });

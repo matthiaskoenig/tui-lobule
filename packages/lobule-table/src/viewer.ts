@@ -61,9 +61,28 @@ export async function loadViewer(assets: URL): Promise<void> {
   });
 }
 
-/** True while this machine can draw a mesh at all. */
-export function hasWebgpu(): boolean {
-  return "gpu" in navigator;
+/**
+ * True while this machine can draw a mesh at all.
+ *
+ * `navigator.gpu` is the API, not an answer: a browser carries it and still has no adapter to
+ * give, which is what a machine with no GPU, a driver the browser refuses, or a headless Chrome
+ * does. Asking for the adapter is the only question with a true answer, and it is the question
+ * the viewer itself will ask a moment later.
+ *
+ * Reading the API alone is worse than not checking: the table decides it can draw, says it is
+ * meshing the lobule, and then waits on a viewer which never gets a canvas. Nobody is told
+ * anything, and a surface which says "one moment" for an hour is the empty table this
+ * application exists to avoid.
+ */
+export async function hasWebgpu(): Promise<boolean> {
+  const gpu = (navigator as {gpu?: {requestAdapter: () => Promise<unknown>}}).gpu;
+  if (gpu === undefined) return false;
+  try {
+    return (await gpu.requestAdapter()) !== null;
+  } catch {
+    // A browser which throws here is a browser which cannot draw either.
+    return false;
+  }
 }
 
 /**
