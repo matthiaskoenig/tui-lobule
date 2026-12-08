@@ -1,0 +1,16 @@
+{
+  "name": "@tui-lobule/table",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The application a table runs: it loads the lobule and gives it the surface",
+  "license": "MIT",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@tui-core/input": "^0.1.1",
+    "@tui-core/kit": "^0.1.1",
+    "@tui-lobule/lobule-table": "^0.1.0"
+  }
+}

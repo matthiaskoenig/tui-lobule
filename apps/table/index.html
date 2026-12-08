@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>The liver lobule | tui-lobule</title>
+    <meta name="description" content="The lobule of slidesim on a tangible table." />
+  </head>
+  <body>
+    <!-- The whole application is one surface. A table draws on what it is given and looks for
+         no element of its own, which is what lets one page be every table of a collection. -->
+    <div id="surface" class="surface">
+      <svg id="scene" class="scene" aria-hidden="true"></svg>
+    </div>
+    <div id="chrome" class="chrome"></div>
+    <div id="boot" class="boot">
+      <h1>The liver lobule</h1>
+      <p id="boot-message">Starting</p>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

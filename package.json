@@ -1,0 +1,47 @@
+{
+  "name": "tui-lobule",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A tangible table application of the slidesim lobule simulation and its viewer, driven by TUIO",
+  "license": "MIT",
+  "author": "Matthias König",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/matthiaskoenig/tui-lobule.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "slidesim": "0.2.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "table": "node scripts/table.mjs --tuio 10.0.0.20:3343 --ids 5,6,11,12",
+    "dev:app": "node scripts/table.mjs",
+    "build": "npm run build --workspaces --if-present",
+    "preview": "node scripts/table.mjs --preview",
+    "table:preview": "npm run table -- --preview",
+    "simulator": "node scripts/simulator.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "assets": "node scripts/assets.mjs",
+    "assets:check": "node scripts/assets.mjs check",
+    "assets:pack": "node scripts/assets.mjs pack",
+    "postinstall": "node scripts/assets.mjs --if-missing",
+    "docs": "uv run zensical serve",
+    "docs:build": "uv run zensical build --clean --strict"
+  },
+  "devDependencies": {
+    "@tui-core/simulator": "^0.1.1",
+    "@types/node": "^26.6.6",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.1"
+  }
+}
