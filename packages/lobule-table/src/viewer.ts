@@ -98,6 +98,63 @@ export function isIsolated(): boolean {
 }
 
 /**
+ * What the viewer is told to leave out, injected into its shadow root.
+ *
+ * `<slidesim-viewer>` is the element of a demo page as well as of this table. In `live` mode it
+ * draws its own controls beside the mesh: a 280 pixel column of form fields, in English only,
+ * which is how somebody drives it with a mouse. On a table that column is wrong twice. It lies
+ * across the left edge of the surface, where the furniture of the table already is, so what a
+ * visitor presses there is a form nobody translated and nothing can read aloud. And a table is
+ * driven by the objects on it: a second set of controls on the glass says the objects are not
+ * the way to drive it.
+ *
+ * So the mesh is kept and the controls are not. Its layout is a grid of a fixed column and the
+ * rest; taking the column out of the grid is the whole change, and the mesh keeps the sizing it
+ * was written with. Nothing is repositioned: the mesh reads its own width through a container
+ * query, and an element moved out from under that would lay itself out against the wrong box.
+ *
+ * Two elements of the viewer carry `live`, its own root and the grid inside it. The rule below
+ * matches both, which costs nothing: a grid template on the root, which is not a grid, does not
+ * apply. Matching both is also what keeps this working if the two ever swap places.
+ *
+ * This reaches into another project's element, which is why it is here, in the one file that
+ * talks to it: an upgrade of slidesim is read in one place rather than hunted through the tree.
+ */
+const WITHOUT_ITS_OWN_CONTROLS = `
+  .panel { display: none !important; }
+  .live { grid-template-columns: minmax(0, 1fr) !important; }
+`;
+
+/**
+ * Take the viewer's own controls off the glass.
+ *
+ * The shadow root is open, so a style of ours goes in beside its own. It is applied as soon as
+ * the root is there, and again when it appears: the element builds its root when it upgrades,
+ * which can be after this call.
+ */
+function keepOnlyTheMesh(element: HTMLElement): void {
+  const apply = (): boolean => {
+    const root = element.shadowRoot;
+    if (root === null) return false;
+    if (root.querySelector("style[data-tui-lobule]") !== null) return true;
+    const style = document.createElement("style");
+    style.setAttribute("data-tui-lobule", "");
+    style.textContent = WITHOUT_ITS_OWN_CONTROLS;
+    root.appendChild(style);
+    return true;
+  };
+  if (apply()) return;
+  // The element has not upgraded yet. Ask again on the next frames rather than once: a style
+  // which never arrives leaves a form on the table, and there is nothing to wait on.
+  let tries = 0;
+  const again = (): void => {
+    if (apply() || (tries += 1) > 120) return;
+    window.requestAnimationFrame(again);
+  };
+  window.requestAnimationFrame(again);
+}
+
+/**
  * Put the element on the page.
  *
  * `live` is the lobule meshed and solved here while somebody turns it; `result` is a run which
@@ -112,6 +169,7 @@ export function createViewer(assets: URL, source: {live: boolean}): Viewer {
   element.style.width = "100%";
   element.style.height = "100%";
   element.style.display = "block";
+  keepOnlyTheMesh(element);
 
   let previous: Partial<Record<string, string>> = {};
   /** Set an attribute only where it changed: the element re-reads a mesh on every write. */
