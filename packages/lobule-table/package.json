@@ -1,6 +1,6 @@
 {
   "name": "@tui-lobule/lobule-table",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "The lobule on the glass: the viewer of slidesim, and the objects which drive it",

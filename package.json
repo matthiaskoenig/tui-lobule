@@ -1,6 +1,6 @@
 {
   "name": "tui-lobule",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "A tangible table application of the slidesim lobule simulation and its viewer, driven by TUIO",

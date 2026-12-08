@@ -14,9 +14,9 @@
 
 import {
   createChrome, createInfo, createReadout, createTokenLayer, driveHint, formatNumber,
-  pointerPoints, surfaceViewport,
+  languageOptions, LEVELS, pointerPoints, surfaceViewport, words,
 } from "@tui-core/kit";
-import type {TableApp, TableHost, TokenCard, Voice} from "@tui-core/kit";
+import type {ChoiceGroup, TableApp, TableHost, TokenCard, Voice} from "@tui-core/kit";
 import {
   markersOn, openTableInput, rolesOn, unassignedMarkers, valuesFromTokens,
 } from "@tui-core/input";
@@ -158,13 +158,16 @@ export const lobuleTable: TableApp = async (host: TableHost): Promise<void> => {
       title: host.title, about: voice.say(copy.about),
       tries: copy.tries.map(entry => voice.say(entry)),
       reading: copy.notes.reading(facts),
-      back: true,
+      // There is no body to go back to: this application is one table, and `back` on its host
+      // does nothing. A button which is pressed and does nothing is worse than no button.
+      back: false,
       status: input.status, roles: live2, notice,
       value: role => valueOf(role.id, copy, facts, depth),
       live: new Set(values.keys()),
       unassigned: unassignedMarkers(live2, snapshot.tokens),
       hint: driveHint(voice, {...tracker, connected: input.status.state === "connected"}, live2),
       credit: "",
+      choices: switchesFor(voice),
     });
     info.follow(pointerPoints(snapshot), performance.now());
   };
@@ -232,6 +235,40 @@ function nameOf(voice: Voice, copy: LobuleCopy, variable: string): string {
  * a table nobody can use. The panel keeps its title, its words and its way back to the body,
  * and the place the mesh would have been says what is missing.
  */
+/**
+ * The switches of the panel: the language a visitor reads in, and how much the table says.
+ *
+ * Every table of this family carries them. The others reach them from the page a visitor lands
+ * on, which asks both before any table opens; this application is one table and has no landing
+ * page, so without these a visitor who is not handed the address has no way to that table in
+ * their own language at all. They are the kit's own words, so a switch says each language in
+ * that language and each level in the language of the panel.
+ *
+ * The id of a group is the name it carries in the address: choosing one opens the same page
+ * with that choice in its query, which is also the link somebody is handed.
+ */
+function switchesFor(voice: Voice): ChoiceGroup[] {
+  const copy = words(voice);
+  return [
+    {
+      id: "lang",
+      label: copy.languageSwitch,
+      selected: voice.locale,
+      options: languageOptions().map(option => ({id: option.id, label: option.label})),
+    },
+    {
+      id: "level",
+      label: copy.levelSwitch,
+      selected: voice.level,
+      options: LEVELS.map(level => ({
+        id: level,
+        label: copy.levelNames[level],
+        info: copy.levelInfo[level],
+      })),
+    },
+  ];
+}
+
 function showTrouble(host: TableHost, message: string): void {
   const voice = host.voice;
   const copy = voice.pick(LOBULE_TEXT);
@@ -246,9 +283,12 @@ function showTrouble(host: TableHost, message: string): void {
     // The message is the notice and nothing else. Given to `reading` as well it is printed
     // twice, one under the other, which reads as two different things having gone wrong.
     title: host.title, about: voice.say(copy.about),
-    tries: [], reading: "", back: true,
+    tries: [], reading: "", back: false,
     status: {state: "idle", source: "", detail: ""}, roles: [], notice: message,
     value: () => "", live: new Set(), unassigned: [], hint: "", credit: "",
+    // A screen which cannot draw can still be read, and reading it is the whole of what is
+    // left, so the language and the level matter more here than anywhere.
+    choices: switchesFor(voice),
   });
 }
 
