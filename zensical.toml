@@ -1,7 +1,7 @@
 [project]
 site_name = "tui-lobule"
 site_url = "https://matthiaskoenig.github.io/tui-lobule/"
-site_description = "Tangible table applications of the PBPK/PD models of pkpdsim: physical objects on a multitouch table with object recognition, driven by TUIO."
+site_description = "A tangible table of the liver lobule: physical objects on a multitouch table mesh and solve a lobule in the browser, driven by TUIO."
 site_author = "Matthias König"
 
 copyright = 'Copyright &copy; 2026 <a href="https://livermetabolism.com">Matthias König</a>'

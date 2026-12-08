@@ -14,7 +14,7 @@ import {PARTS, archiveName, parseOptions} from "../scripts/assets.mjs";
 
 describe("the archive of a slidesim release", () => {
   it("is named for the release it belongs to", () => {
-    expect(archiveName("lobule", "0.2.0")).toBe("slidesim-lobule-0.2.0.tar.gz");
+    expect(archiveName("lobule", "v0.1.1")).toBe("slidesim-lobule-v0.1.1.tar.gz");
     expect(archiveName("lobule", "1.0.0")).toBe("slidesim-lobule-1.0.0.tar.gz");
   });
 

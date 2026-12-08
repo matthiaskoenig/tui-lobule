@@ -54,7 +54,7 @@ So it travels as **one archive of one slidesim release**, named `slidesim-lobule
 The release is **pinned** in `package.json`:
 
 ```json
-"slidesim": "0.2.0"
+"slidesim": "v0.1.1"
 ```
 
 Not the version of this repository: the two move for their own reasons, and the pin is what says which build of the viewer a given commit here was seen to work with. An application which followed the newest of somebody else's builds would change under the table with no commit saying so.
